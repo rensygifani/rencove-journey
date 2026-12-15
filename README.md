@@ -1,13 +1,20 @@
 # Rencove Journey (Sprint 1)
 
-Aplikasi Flutter perencana pernikahan mandiri. Kode ini menyelesaikan **Sprint 1**
-pada Sprint Planning Sesi 10 (Rabu 9 sampai Selasa 15 Desember 2026).
+Aplikasi Flutter (Android) perencana pernikahan mandiri. Kode ini adalah hasil
+**Sprint 1** pada Sprint Planning Sesi 10 (Rabu 9 sampai Selasa 15 Desember 2026).
+
+## Status Sprint 1
+- 12 dari 13 item selesai penuh; 1 item sebagian (US14, menunggu modul pembayaran Sprint 2).
+- Velocity: 33,5 dari 35,5 jam rencana (sekitar 94%).
+- Pengujian: 11 tes otomatis lulus (`flutter test`), `flutter analyze` tanpa isu, dan
+  uji manual 30 dari 30 butir lulus (lihat `docs/uji-manual-sprint1.md`).
+- Daily Scrum, Sprint Review, dan Retrospective ada di `docs/daily-log.md`.
 
 ## Isi Sprint 1 dan lokasi kodenya
 
 | Item | Layar HiFi | Berkas utama |
 |---|---|---|
-| TK01 Setup proyek, Firebase, repository | - | `pubspec.yaml`, `lib/main.dart`, `lib/firebase_options.dart`, README ini |
+| TK01 Setup proyek, Firebase, repository | - | `pubspec.yaml`, `lib/main.dart`, `lib/firebase_options.dart`, `android/app/google-services.json`, `firebase.json`, README ini |
 | TK02 Dasar tampilan Flutter | semua | `lib/theme.dart`, `lib/widgets/common.dart`, `lib/screens/shell.dart` |
 | US01 Onboarding | H01 | `lib/screens/onboarding_page.dart` |
 | US02 Daftar dan masuk (Firebase Authentication) | H02 | `lib/screens/auth_page.dart`, `lib/services/auth_service.dart` |
@@ -33,43 +40,42 @@ Logika yang dapat diuji (tanggal, rupiah, tahap, checklist, tabungan) ada di
 - Tombol bagi fitur bertanda "-" di backlog (Google Sign-In, Lupa kata sandi,
   Tambah item checklist, Tambah dokumen lain, Ubah adat atau daerah, dan lainnya)
   menampilkan pesan "segera hadir", bukan halaman kosong.
-- Data checklist, dokumen, dan setoran disimpan lokal (shared_preferences) per akun.
-  Firebase hanya dipakai untuk login pada Sprint 1.
+- Login memakai **Firebase Authentication (Email/Password)**. Data checklist, dokumen,
+  dan setoran disimpan lokal (shared_preferences) per akun; Firebase belum dipakai
+  untuk data lain pada Sprint 1.
 
 ## Cara menjalankan
 
-Berkas ini hanya berisi `lib/`, `test/`, dan `pubspec.yaml`. Folder platform
-(`android/` dll.) dibuat oleh Flutter:
+Prasyarat: Flutter SDK, serta emulator atau HP Android.
 
 ```bash
-# 1. buat proyek kosong, lalu salin berkas dari paket ini ke dalamnya
-flutter create --org com.rensy --project-name rencove_journey --platforms android rencove_journey
-# salin lib/, test/, docs/, README.md, pubspec.yaml dari paket ini ke rencove_journey/ (timpa)
-cd rencove_journey
-rm -f test/widget_test.dart   # berkas contoh bawaan, tidak dipakai
+git clone https://github.com/rensygifani/rencove-journey.git
+cd rencove-journey
 
-# 2. pasang dependensi dan uji
 flutter pub get
-flutter test
-
-# 3. jalankan di emulator atau HP Android
-flutter run
+flutter test        # 11 tes otomatis
+flutter analyze     # tanpa isu
+flutter run         # jalankan di emulator atau HP Android
 ```
 
-Tanpa konfigurasi Firebase, aplikasi otomatis memakai **mode lokal** (login simulasi
-di perangkat; ada banner penjelasnya di layar masuk). Aplikasi tetap bisa didemokan.
+Repository ini sudah memuat folder `android/` dan konfigurasi Firebase
+(project `rencove-journey-f5fdd`, aplikasi Android `com.example.rencove_journey`),
+jadi tidak perlu `flutter create` atau `flutterfire configure` untuk menjalankannya.
 
-### Mengaktifkan Firebase Authentication
-1. Buat proyek di https://console.firebase.google.com, tambahkan aplikasi Android
-   (package `com.rensy.rencove_journey`).
+Bila inisialisasi Firebase gagal (misalnya konfigurasi dihapus), aplikasi otomatis
+memakai **mode lokal** (login simulasi di perangkat) agar tetap bisa didemokan.
+
+### Memakai project Firebase sendiri
+1. Buat project di https://console.firebase.google.com.
 2. Authentication > Sign-in method > aktifkan **Email/Password**.
 3. Di folder proyek:
    ```bash
    dart pub global activate flutterfire_cli
-   flutterfire configure
+   flutterfire configure --platforms=android
    ```
-   Perintah ini menimpa `lib/firebase_options.dart` dengan konfigurasi asli.
-4. Jika muncul galat `minSdkVersion`, ubah `minSdk` di `android/app/build.gradle(.kts)`
+   Perintah ini mendaftarkan aplikasi Android (`com.example.rencove_journey`) dan menimpa
+   `lib/firebase_options.dart` serta `android/app/google-services.json`.
+4. Jika muncul galat `minSdkVersion`, ubah `minSdk` di `android/app/build.gradle.kts`
    menjadi 23 atau lebih.
 
 ### Build APK untuk demo
@@ -78,17 +84,25 @@ flutter build apk --release
 # hasil: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-### GitHub (untuk laporan Sesi 11 dan 12)
-```bash
-git init
-git add .
-git commit -m "feat: sprint 1 - akun, profil, beranda, garis waktu, checklist"
-git branch -M main
-git remote add origin https://github.com/<username>/rencove-journey.git
-git push -u origin main
+## Struktur folder
 ```
-Commit kecil dan rutin (minimal satu per hari kerja), dan mencatat Daily Scrum di
-`docs/daily-log.md`.
+lib/
+  logic/       planner.dart (logika yang diuji)
+  screens/     halaman aplikasi
+  services/    auth_service.dart (Firebase dan mode lokal)
+  state/       app_state.dart
+  widgets/     komponen bersama
+  main.dart, theme.dart, firebase_options.dart
+test/          logic_test.dart
+docs/          daily-log.md, uji-manual-sprint1.md
+android/       proyek Android dan google-services.json
+```
+
+## Riwayat dan rencana
+Sprint 1 diunggah ke GitHub pada 15 Desember 2026; riwayat perubahan ada di tab Commits.
+Rencana Sprint 2 (16 sampai 22 Desember): vendor, perbandingan, pilih vendor, tagihan,
+notifikasi, proyeksi dan anggaran, daftar tamu, seserahan, serta build APK untuk demo,
+dengan commit kecil dan rutin tiap hari kerja.
 
 ## Catatan teknis
 - Palet warna dan ukuran mengikuti desain HiFi Sesi 8 (primer `#B03A5B`).
