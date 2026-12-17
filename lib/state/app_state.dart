@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/budget.dart';
 import '../logic/planner.dart';
 import '../services/auth_service.dart';
 
@@ -75,6 +76,11 @@ class AppState extends ChangeNotifier {
   Set<String> doneDocs = {};
   Set<int> doneKua = {};
   List<Saving> savings = [];
+  List<Payment> payments = [];
+  Map<String, VendorChoice> choices = {}; // id kategori vendor -> pilihan
+  Map<String, SeserahanEntry> seserahan = Map.of(kSeserahanDefaults);
+  final Set<String> compareIds = {}; // sementara, tidak disimpan
+  final Set<String> snoozed = {}; // pengingat ditunda, hanya sesi ini
   String? _loadedUid;
 
   String get _k => user?.uid ?? 'guest';
@@ -109,6 +115,11 @@ class AppState extends ChangeNotifier {
       doneDocs = {};
       doneKua = {};
       savings = [];
+      payments = [];
+      choices = {};
+      seserahan = Map.of(kSeserahanDefaults);
+      compareIds.clear();
+      snoozed.clear();
     } else {
       _loadData();
     }
@@ -131,6 +142,32 @@ class AppState extends ChangeNotifier {
         : (jsonDecode(s) as List)
               .map((e) => Saving.fromJson(Map<String, dynamic>.from(e as Map)))
               .toList();
+    final pay = _prefs.getString('$_k:payments');
+    payments = pay == null
+        ? []
+        : (jsonDecode(pay) as List)
+              .map((e) => Payment.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList();
+    final ch = _prefs.getString('$_k:choices');
+    choices = ch == null
+        ? {}
+        : (jsonDecode(ch) as Map<String, dynamic>).map(
+            (k, v) => MapEntry(
+              k,
+              VendorChoice.fromJson(Map<String, dynamic>.from(v as Map)),
+            ),
+          );
+    final ses = _prefs.getString('$_k:seserahan');
+    seserahan = ses == null
+        ? Map.of(kSeserahanDefaults)
+        : (jsonDecode(ses) as Map<String, dynamic>).map(
+            (k, v) => MapEntry(
+              k,
+              SeserahanEntry.fromJson(Map<String, dynamic>.from(v as Map)),
+            ),
+          );
+    compareIds.clear();
+    snoozed.clear();
   }
 
   // -------------------------------------------------------------- Autentikasi
@@ -238,10 +275,163 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  // ------------------------------------------------------------------ Vendor
+
+  bool isChosen(Vendor v) => choices[v.category]?.vendorId == v.id;
+
+  /// Harga paket venue terpilih (dipakai proyeksi), atau null.
+  int? get venuePrice => choices['venue']?.package.price;
+
+  /// Menambah atau mengeluarkan vendor dari perbandingan. Mengembalikan false
+  /// bila sudah ada tiga vendor.
+  bool toggleCompare(Vendor v) {
+    if (compareIds.remove(v.id)) {
+      notifyListeners();
+      return true;
+    }
+    if (compareIds.length >= 3) return false;
+    compareIds.add(v.id);
+    notifyListeners();
+    return true;
+  }
+
+  void clearCompare() {
+    compareIds.clear();
+    notifyListeners();
+  }
+
+  /// Memilih vendor (H10): mencatat pilihan dan, bila diminta, pembayarannya.
+  Future<void> chooseVendor({
+    required Vendor vendor,
+    required int packageIndex,
+    required bool addToBudget,
+    required bool recordDp,
+    required bool reminder,
+  }) async {
+    final p = profile;
+    if (p == null) return;
+    final now = DateTime.now();
+    final source = 'vendor:${vendor.category}';
+    payments = payments.where((x) => x.source != source).toList();
+    choices = {
+      ...choices,
+      vendor.category: VendorChoice(vendor.id, packageIndex, now),
+    };
+    if (addToBudget) {
+      payments = [
+        ...payments,
+        ...paymentsForChoice(
+          vendor: vendor,
+          package: vendor.packages[packageIndex],
+          wedding: p.weddingDate,
+          now: now,
+          recordDp: recordDp,
+          reminder: reminder,
+        ),
+      ];
+    }
+    notifyListeners();
+    await _savePayments();
+    await _saveChoices();
+  }
+
+  Future<void> _saveChoices() => _prefs.setString(
+    '$_k:choices',
+    jsonEncode(choices.map((k, v) => MapEntry(k, v.toJson()))),
+  );
+
   // --------------------------------------------------------------- Pembayaran
 
-  /// Pembayaran vendor dikerjakan pada Sprint 2; saat ini belum ada tagihan.
-  String get paymentSummary => 'Belum ada tagihan';
+  Future<void> _savePayments() => _prefs.setString(
+    '$_k:payments',
+    jsonEncode(payments.map((p) => p.toJson()).toList()),
+  );
+
+  Future<void> addPayment(Payment p) async {
+    payments = [...payments, p];
+    notifyListeners();
+    await _savePayments();
+  }
+
+  Future<void> markPaid(String id) async {
+    final now = DateTime.now();
+    payments = [
+      for (final p in payments) p.id == id ? p.copyWith(paidOn: now) : p,
+    ];
+    notifyListeners();
+    await _savePayments();
+  }
+
+  Future<void> setReminder(String id, bool on) async {
+    payments = [
+      for (final p in payments) p.id == id ? p.copyWith(reminder: on) : p,
+    ];
+    notifyListeners();
+    await _savePayments();
+  }
+
+  Future<void> removePayment(String id) async {
+    payments = payments.where((p) => p.id != id).toList();
+    notifyListeners();
+    await _savePayments();
+  }
+
+  /// Menunda satu pengingat sampai aplikasi dibuka kembali.
+  void snooze(String paymentId) {
+    snoozed.add(paymentId);
+    notifyListeners();
+  }
+
+  Payment? get next => nextPayment(payments);
+  bool get everythingPaid => allPaid(payments);
+
+  /// Ringkasan untuk Beranda: tagihan terdekat, "Semua lunas", atau kosong.
+  String get paymentSummary => profile == null
+      ? 'Belum ada tagihan'
+      : paymentSummaryText(payments, profile!.weddingDate);
+
+  // ----------------------------------------------------------------- Anggaran
+
+  Projection? projectionFor({int? guests, String? concept}) {
+    final p = profile;
+    if (p == null) return null;
+    return buildProjection(
+      budget: p.budget,
+      guests: guests ?? p.guests,
+      concept: concept ?? p.concept,
+      venuePrice: venuePrice,
+    );
+  }
+
+  Projection? get realization =>
+      profile == null ? null : buildRealization(profile!.budget, payments);
+
+  List<AppNotification> get notifications {
+    final proj = projectionFor();
+    if (proj == null) return const [];
+    return buildNotifications(
+      payments: payments,
+      now: DateTime.now(),
+      projection: proj,
+      docsDone: docsDone,
+      docsTotal: kDocs.length,
+      snoozed: snoozed,
+    );
+  }
+
+  int get activeReminders =>
+      notifications.where((n) => n.kind == NotifKind.due).length;
+
+  // ---------------------------------------------------------------- Seserahan
+
+  Future<void> setSeserahan(String id, int? actual, String? store) async {
+    seserahan = {...seserahan, id: SeserahanEntry(actual: actual, store: store)};
+    notifyListeners();
+    await _prefs.setString(
+      '$_k:seserahan',
+      jsonEncode(seserahan.map((k, v) => MapEntry(k, v.toJson()))),
+    );
+  }
 
   // ----------------------------------------------------------------- Turunan
 
