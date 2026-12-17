@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../logic/budget.dart';
 import '../logic/planner.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'documents_page.dart';
+import 'guests_page.dart';
+import 'notifications_page.dart';
+import 'seserahan_page.dart';
 import 'savings_page.dart';
 import 'settings_page.dart';
 
@@ -84,8 +88,9 @@ class MorePage extends StatelessWidget {
           row(
             icon: Icons.groups_outlined,
             title: 'Daftar Tamu',
-            subtitle: 'Status undangan tiap kelompok',
-            soon: true,
+            subtitle: '${totalGuests(kGuestGroups)} tamu, status undangan tiap kelompok',
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const GuestsPage())),
           ),
           row(
             icon: Icons.favorite_border,
@@ -96,14 +101,20 @@ class MorePage extends StatelessWidget {
           row(
             icon: Icons.star_border,
             title: 'Seserahan dan Mahar',
-            subtitle: 'Perkiraan dan aktual biaya',
-            soon: true,
+            subtitle:
+                '${boughtCount(app.seserahan)} dari ${kSeserahan.length} item dibeli',
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SeserahanPage())),
           ),
           row(
             icon: Icons.notifications_none,
             title: 'Notifikasi',
-            subtitle: 'Pengingat pembayaran',
-            soon: true,
+            subtitle: app.activeReminders == 0
+                ? 'Pengingat pembayaran'
+                : '${app.activeReminders} pengingat perlu tindakan',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NotificationsPage()),
+            ),
           ),
           row(
             icon: Icons.search,

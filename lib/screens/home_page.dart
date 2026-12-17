@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../logic/budget.dart';
 import '../logic/planner.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'payments_page.dart';
 import 'stage_detail_page.dart';
 
 /// H04 - Beranda (US04): hitung mundur, anggaran, pembayaran terdekat, progres, tugas hari ini.
@@ -80,11 +82,15 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: _MiniStat(
                         label: 'Terpakai',
-                        value: 'Rp0',
-                        note: 'belum ada vendor',
+                        value: totalAmount(app.payments) == 0
+                            ? 'Rp0'
+                            : shortRupiah(totalAmount(app.payments)),
+                        note: app.choices.isEmpty
+                            ? 'belum ada vendor'
+                            : '${app.choices.length} vendor dipilih',
                       ),
                     ),
                   ],
@@ -100,6 +106,9 @@ class HomePage extends StatelessWidget {
                 // Pembayaran terdekat berada di atas progres (perbaikan U8).
                 AppCard(
                   color: C.tint,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const PaymentsPage()),
+                  ),
                   child: Row(
                     children: [
                       const Icon(
@@ -107,19 +116,24 @@ class HomePage extends StatelessWidget {
                         color: C.pink,
                       ),
                       const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Pembayaran terdekat',
-                            style: TextStyle(color: C.muted, fontSize: 11.5),
-                          ),
-                          Text(
-                            app.paymentSummary,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Pembayaran terdekat',
+                              style: TextStyle(color: C.muted, fontSize: 11.5),
+                            ),
+                            Text(
+                              app.paymentSummary,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const Icon(Icons.chevron_right, color: C.muted),
                     ],
                   ),
                 ),

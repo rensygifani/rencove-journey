@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/common.dart';
+import 'budget_page.dart';
 import 'home_page.dart';
 import 'more_page.dart';
 import 'timeline_page.dart';
+import 'vendor_page.dart';
 
 /// Kerangka dengan bilah navigasi bawah (5 tab sesuai desain HiFi).
 class Shell extends StatefulWidget {
@@ -21,16 +22,8 @@ class _ShellState extends State<Shell> {
     final pages = <Widget>[
       HomePage(onOpenJourney: () => setState(() => _index = 1)),
       const TimelinePage(),
-      const _SoonTab(
-        icon: Icons.storefront_outlined,
-        title: 'Direktori Vendor',
-        message: 'Pencarian, perbandingan, dan pemilihan vendor dikerjakan pada Sprint 2.',
-      ),
-      const _SoonTab(
-        icon: Icons.account_balance_wallet_outlined,
-        title: 'Anggaran',
-        message: 'Proyeksi anggaran dan pembayaran dikerjakan pada Sprint 2.',
-      ),
+      const VendorPage(),
+      const BudgetPage(),
       const MorePage(),
     ];
     return Scaffold(
@@ -62,25 +55,6 @@ class _ShellState extends State<Shell> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SoonTab extends StatelessWidget {
-  const _SoonTab({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-  final IconData icon;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: EmptyState(icon: icon, title: 'Segera hadir', message: message),
     );
   }
 }
