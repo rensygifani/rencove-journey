@@ -43,6 +43,23 @@ Format: yang selesai kemarin, rencana hari ini, hambatan. Isi 5 menit di awal se
 - Masukan: menunggu komentar dosen setelah laporan dikumpulkan.
 
 ## Sprint Retrospective 1
-- Berjalan baik: Logika tanggal, tahap, checklist, dan tabungan dipisah di planner.dart sehingga dapat diuji (11 tes otomatis lulus); Firebase Authentication terpasang dengan mode lokal sebagai cadangan; cakupan dicatat jujur di README; fitur belum jadi diberi label Segera, bukan halaman kosong.
+- Berjalan baik: Logika tanggal, tahap, checklist, dan tabungan dipisah di planner.dart sehingga dapat diuji (11 tes otomatis lulus); Firebase Authentication terpasang dengan mode lokal sebagai cadangan; cakupan dicatat di README; fitur belum jadi diberi label Segera, bukan halaman kosong.
 - Perlu diperbaiki: Konfigurasi Firebase baru dikerjakan di akhir sprint dan sempat salah akun; pencatatan Daily Scrum dan hasil uji manual perlu lebih rutin; estimasi Sprint 1 hampir penuh (35,5 dari 36 jam) tanpa cadangan.
 - Tindakan untuk Sprint 2: Pastikan akun Google yang sama dipakai di Firebase Console, Firebase CLI, dan Android Studio sejak hari pertama; isi daily-log setiap sesi kerja; commit kecil tiap hari; sisakan cadangan jam; selesaikan sisa US14 setelah modul pembayaran.
+
+## Sprint 2 (Rabu 16 sampai Kamis 17 Des 2026, ditutup pada Sesi 12/AFL-3)
+
+> Ringkasan ini ditulis pada penutupan sprint (17 Des), bukan catatan harian. Commit Sprint 2 juga baru dibuat pada 17 Des.
+>
+> Sebagian pekerjaan Sprint 2 sudah dikerjakan bersamaan dengan Sprint 1 karena khawatir waktunya tidak cukup. Pada 16–17 Des dilakukan penyelesaian, pengujian, dan commit, sehingga velocity Sprint 2 tidak mencerminkan kapasitas kerja dua hari.
+
+### Hasil
+- Selesai: US06, US07, US08, US09, US10, US12, US13, US17, US21, dan TK04 (10 item, 31,5 dari 33 jam).
+- Belum: TK15 build APK (1,5 jam), dikembalikan ke Product Backlog.
+- Pengujian: flutter test 31 lulus, flutter analyze tanpa isu, uji manual 34 skenario lulus.
+- Hambatan: aplikasi sempat dikira tidak bisa dibuka karena emulator yang dipilih keliru.
+
+## Sprint Retrospective 2
+- Berjalan baik: logika Sprint 2 dipisah di budget.dart dan diuji otomatis; fitur Sprint 1 tetap lolos tes.
+- Perlu diperbaiki: commit tidak harian; TK15 belum dikerjakan.
+- Tindakan: commit kecil per fitur setiap hari kerja; jadwal sprint diselaraskan dengan jadwal kuliah sejak Planning; build APK lebih awal.
