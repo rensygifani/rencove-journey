@@ -57,7 +57,7 @@ Format: yang selesai kemarin, rencana hari ini, hambatan. Isi 5 menit di awal se
 - Selesai: US06, US07, US08, US09, US10, US12, US13, US17, US21, dan TK04 (10 item, 31,5 dari 33 jam).
 - Belum: TK15 build APK (1,5 jam), dikembalikan ke Product Backlog.
 - Pengujian: flutter test 31 lulus, flutter analyze tanpa isu, uji manual 34 skenario lulus.
-- Hambatan: aplikasi sempat dikira tidak bisa dibuka karena emulator yang dipilih keliru.
+- Hambatan: menjalankan aplikasi di emulator memakan waktu sangat lama.
 
 ## Sprint Retrospective 2
 - Berjalan baik: logika Sprint 2 dipisah di budget.dart dan diuji otomatis; fitur Sprint 1 tetap lolos tes.
