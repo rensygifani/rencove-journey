@@ -175,7 +175,7 @@ class SavingsPage extends StatelessWidget {
           const SizedBox(height: 8),
           if (app.savings.isEmpty)
             SizedBox(
-              height: 220,
+              height: 280,
               child: EmptyState(
                 icon: Icons.savings_outlined,
                 title: 'Belum ada setoran',
